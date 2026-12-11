@@ -1,0 +1,328 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Brazil Trivia Challenge</title>
+
+    <style>
+        body {
+            background: linear-gradient(135deg, #087a49, #f5c542);
+            font-family: Arial, sans-serif;
+            color: #222;
+            text-align: center;
+            margin: 0;
+            padding: 30px 15px;
+        }
+
+        .game-container {
+            background: white;
+            max-width: 650px;
+            margin: 30px auto;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+        }
+
+        h1 {
+            color: #087a49;
+        }
+
+        #progress {
+            font-weight: bold;
+            color: #087a49;
+        }
+
+        .progress-bar {
+            background: #ddd;
+            height: 12px;
+            border-radius: 10px;
+            margin: 15px 0 25px;
+            overflow: hidden;
+        }
+
+        #progress-fill {
+            background: #087a49;
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        .answer-button {
+            display: block;
+            width: 100%;
+            padding: 14px;
+            margin: 10px 0;
+            border: 2px solid #087a49;
+            border-radius: 10px;
+            background: white;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .answer-button:hover:not(:disabled) {
+            background: #e5f5eb;
+        }
+
+        .answer-button:disabled {
+            cursor: default;
+            opacity: 1;
+        }
+
+        .correct {
+            background: #b9e8c8;
+            border-color: #087a49;
+        }
+
+        .incorrect {
+            background: #ffd1d1;
+            border-color: #c0392b;
+        }
+
+        #feedback {
+            font-weight: bold;
+            margin: 20px 0;
+        }
+
+        .main-button {
+            background: #087a49;
+            color: white;
+            border: none;
+            padding: 13px 25px;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        .main-button:hover {
+            background: #055c36;
+        }
+
+        #next-button, #restart-button {
+            display: none;
+        }
+
+        .score {
+            font-size: 20px;
+            color: #087a49;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="game-container">
+        <h1>🇧🇷 Brazil Trivia Challenge 🇧🇷</h1>
+        <p>How much do you know about Brazil?</p>
+
+        <p id="progress">Question 1 of 10</p>
+
+        <div class="progress-bar">
+            <div id="progress-fill"></div>
+        </div>
+
+        <h2 id="question"></h2>
+
+        <div id="answers"></div>
+
+        <p id="feedback"></p>
+        <p id="fact"></p>
+
+        <button id="next-button" class="main-button" onclick="nextQuestion()">
+            Next Question
+        </button>
+
+        <div id="results" style="display:none;">
+            <h2>Challenge Complete!</h2>
+            <p class="score" id="final-score"></p>
+            <p id="message"></p>
+            <button id="restart-button" class="main-button" onclick="startGame()">
+                Play Again
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                question: "What is the capital of Brazil?",
+                answers: ["Rio de Janeiro", "Brasília", "São Paulo", "Salvador"],
+                correct: 1,
+                fact: "Brasília became Brazil's capital in 1960."
+            },
+            {
+                question: "What language is spoken in Brazil?",
+                answers: ["Spanish", "French", "Portuguese", "Italian"],
+                correct: 2,
+                fact: "Brazil is the largest Portuguese-speaking country in the world."
+            },
+            {
+                question: "What famous statue overlooks Rio de Janeiro?",
+                answers: ["The Statue of Liberty", "Christ the Redeemer", "The Thinker", "David"],
+                correct: 1,
+                fact: "Christ the Redeemer stands on Corcovado Mountain."
+            },
+            {
+                question: "What is the name of Brazil's famous celebration?",
+                answers: ["Oktoberfest", "Carnaval", "Mardi Gras", "Diwali"],
+                correct: 1,
+                fact: "Rio's Carnaval is famous for music, dancing, costumes, and parades."
+            },
+            {
+                question: "What are the colors on Brazil's flag?",
+                answers: ["Red and white", "Blue and orange", "Green, yellow, and blue", "Black and gold"],
+                correct: 2,
+                fact: "Brazil's flag features a green background, yellow diamond, and blue globe."
+            },
+            {
+                question: "Which ocean borders Rio de Janeiro?",
+                answers: ["Pacific Ocean", "Atlantic Ocean", "Indian Ocean", "Arctic Ocean"],
+                correct: 1,
+                fact: "Rio de Janeiro sits along Brazil's Atlantic coast."
+            },
+            {
+                question: "What is the famous rainforest in Brazil?",
+                answers: ["Black Forest", "Amazon Rainforest", "Sherwood Forest", "Congo Forest"],
+                correct: 1,
+                fact: "The Amazon Rainforest is the world's largest tropical rainforest."
+            },
+            {
+                question: "What is a popular Brazilian dance and music style?",
+                answers: ["Samba", "Flamenco", "Waltz", "Polka"],
+                correct: 0,
+                fact: "Samba is closely connected to Brazilian culture and Carnaval."
+            },
+            {
+                question: "What is Brazil's currency?",
+                answers: ["Peso", "Euro", "Real", "Dollar"],
+                correct: 2,
+                fact: "Brazil's currency is called the Brazilian real."
+            },
+            {
+                question: "Which sport is especially popular in Brazil?",
+                answers: ["Cricket", "Soccer", "Ice hockey", "Baseball"],
+                correct: 1,
+                fact: "Brazil is famous for its soccer history and national team."
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let answered = false;
+
+        function startGame() {
+            currentQuestion = 0;
+            score = 0;
+            answered = false;
+
+            document.getElementById("results").style.display = "none";
+            document.getElementById("next-button").style.display = "none";
+
+            showQuestion();
+        }
+
+        function showQuestion() {
+            answered = false;
+
+            const q = questions[currentQuestion];
+
+            document.getElementById("progress").textContent =
+                `Question ${currentQuestion + 1} of ${questions.length}`;
+
+            document.getElementById("progress-fill").style.width =
+                `${(currentQuestion / questions.length) * 100}%`;
+
+            document.getElementById("question").textContent = q.question;
+            document.getElementById("feedback").textContent = "";
+            document.getElementById("fact").textContent = "";
+
+            const answersDiv = document.getElementById("answers");
+            answersDiv.innerHTML = "";
+
+            q.answers.forEach((answer, index) => {
+                const button = document.createElement("button");
+                button.textContent = answer;
+                button.className = "answer-button";
+                button.onclick = () => checkAnswer(index, button);
+                answersDiv.appendChild(button);
+            });
+        }
+
+        function checkAnswer(selected, button) {
+            if (answered) return;
+            answered = true;
+
+            const q = questions[currentQuestion];
+            const buttons = document.querySelectorAll(".answer-button");
+
+            buttons.forEach((btn, index) => {
+                btn.disabled = true;
+
+                if (index === q.correct) {
+                    btn.classList.add("correct");
+                }
+            });
+
+            if (selected === q.correct) {
+                score++;
+                document.getElementById("feedback").textContent =
+                    "Correct! Great job! 🎉";
+            } else {
+                button.classList.add("incorrect");
+                document.getElementById("feedback").textContent =
+                    "Not quite! The green answer is correct.";
+            }
+
+            document.getElementById("fact").textContent = q.fact;
+
+            document.getElementById("next-button").style.display = "inline-block";
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+
+            if (currentQuestion < questions.length) {
+                showQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            document.getElementById("question").textContent = "";
+            document.getElementById("answers").innerHTML = "";
+            document.getElementById("feedback").textContent = "";
+            document.getElementById("fact").textContent = "";
+            document.getElementById("progress").textContent = "Finished!";
+            document.getElementById("progress-fill").style.width = "100%";
+            document.getElementById("next-button").style.display = "none";
+
+            document.getElementById("results").style.display = "block";
+            document.getElementById("restart-button").style.display = "inline-block";
+
+            document.getElementById("final-score").textContent =
+                `You scored ${score} out of ${questions.length}!`;
+
+            let message = "";
+
+            if (score === 10) {
+                message = "Perfect score! You know Brazil really well!";
+            } else if (score >= 7) {
+                message = "Amazing job! You know a lot about Brazil!";
+            } else if (score >= 4) {
+                message = "Good effort! Keep learning about Brazil!";
+            } else {
+                message = "Keep practicing! There is so much to discover about Brazil!";
+            }
+
+            document.getElementById("message").textContent = message;
+        }
+
+        startGame();
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,106 @@
+
+body {
+    background-color: #f5f1e8;
+    font-family: Georgia, serif;
+    color: #333333;
+    margin: 0;
+}
+
+.header {
+    background-color: #087a49;
+    color: white;
+    text-align: center;
+    padding: 50px 20px;
+}
+
+.navigation {
+    background-color: #f5c542;
+    text-align: center;
+    padding: 15px;
+}
+
+.navigation a {
+    color: #333333;
+    text-decoration: none;
+    margin: 15px;
+    font-weight: bold;
+}
+
+.about, .memories, .lessons, .youtube-link {
+    background-color: white;
+    margin: 25px auto;
+    padding: 25px;
+    max-width: 800px;
+    border-radius: 10px;
+}
+
+.tableau-section {
+    background-color: white;
+    border-radius: 10px;
+    margin: 25px auto;
+    max-width: 800px;
+    overflow: hidden;
+    padding: 25px;
+}
+
+.tableau-section h2 {
+    margin-top: 0;
+}
+
+.tableauPlaceholder,
+.tableauPlaceholder object {
+    max-width: 100%;
+    width: 100% !important;
+}
+
+.link-placeholder {
+    color: #087a49;
+    font-weight: bold;
+}
+
+.youtube-link {
+    text-align: center;
+}
+
+.youtube-link iframe {
+    display: block;
+    margin: 0 auto;
+    max-width: 100%;
+}
+
+.mission-image {
+    margin: 25px auto;
+    max-width: 800px;
+    text-align: center;
+}
+
+.mission-image img {
+    border-radius: 10px;
+    display: block;
+    height: 260px;
+    max-width: 100%;
+    object-fit: cover;
+    width: 100%;
+}
+
+.mission-image figcaption {
+    color: #666666;
+    font-size: 0.9rem;
+    font-style: italic;
+    margin-top: 10px;
+}
+
+h2 {
+    color: #087a49;
+}
+
+.footer {
+    background-color: #087a49;
+    color: white;
+    text-align: center;
+    padding: 25px;
+}
+
+.footer a {
+    color: white;
+}
